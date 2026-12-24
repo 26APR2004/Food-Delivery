@@ -192,9 +192,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     return reply.type(contentType).header('Cache-Control', 'no-cache').send(content);
   };
 
-  app.get('/', { schema: { hide: true } }, async (_req, reply) => {
-    return serveStaticAsset('index.html', 'text/html; charset=utf-8', reply);
-  });
+  for (const spaRoute of ['/', '/customer', '/restaurant', '/hotel', '/driver']) {
+    app.get(spaRoute, { schema: { hide: true } }, async (_req, reply) => {
+      return serveStaticAsset('index.html', 'text/html; charset=utf-8', reply);
+    });
+  }
 
   app.get('/assets/styles.css', { schema: { hide: true } }, async (_req, reply) => {
     return serveStaticAsset('styles.css', 'text/css; charset=utf-8', reply);

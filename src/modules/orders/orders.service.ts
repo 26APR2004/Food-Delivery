@@ -146,6 +146,37 @@ export async function getOrderById(user: AuthUser, orderId: string): Promise<Ord
   return toOrderDto(row);
 }
 
+/**
+ * List orders visible to the authenticated user (strictly scoped by role & ownership).
+ */
+export async function listOrdersForUser(user: AuthUser, limit = 100): Promise<OrderDto[]> {
+  const pool = getPool();
+  const safeLimit = Math.max(1, Math.min(200, Math.floor(limit)));
+  let res;
+  if (user.role === 'admin') {
+    res = await pool.query<OrderRecord>(
+      'SELECT * FROM orders ORDER BY created_at DESC LIMIT $1',
+      [safeLimit]
+    );
+  } else if (user.role === 'customer') {
+    res = await pool.query<OrderRecord>(
+      'SELECT * FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT $2',
+      [user.id, safeLimit]
+    );
+  } else if (user.role === 'restaurant') {
+    res = await pool.query<OrderRecord>(
+      'SELECT * FROM orders WHERE restaurant_id = $1 ORDER BY created_at DESC LIMIT $2',
+      [user.id, safeLimit]
+    );
+  } else {
+    res = await pool.query<OrderRecord>(
+      'SELECT * FROM orders WHERE rider_id = $1 ORDER BY updated_at DESC LIMIT $2',
+      [user.id, safeLimit]
+    );
+  }
+  return res.rows.map(toOrderDto);
+}
+
 export async function getOrderEvents(orderId: string) {
   const pool = getPool();
   const res = await pool.query<{

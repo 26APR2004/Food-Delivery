@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { Errors } from '../../common/errors.js';
 import { authenticate } from '../auth/auth.service.js';
-import { createOrder, getOrderById, transitionOrderStatus } from './orders.service.js';
+import { createOrder, getOrderById, listOrdersForUser, transitionOrderStatus } from './orders.service.js';
 
 const orderItemSchema = z.object({
   name: z.string().min(1).max(200),
@@ -81,6 +81,22 @@ export async function orderRoutes(app: FastifyInstance): Promise<void> {
       const body = createOrderBodySchema.parse(req.body);
       const { order, created } = await createOrder(req.user!, idempotencyKey, body);
       reply.code(created ? 201 : 200).send(order);
+    }
+  );
+
+  app.get(
+    '/api/orders',
+    {
+      preHandler: [authenticate],
+      schema: {
+        tags: ['Orders'],
+        summary: 'List orders owned by or assigned to the authenticated user',
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (req, reply) => {
+      const orders = await listOrdersForUser(req.user!);
+      reply.send({ orders });
     }
   );
 

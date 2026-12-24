@@ -1,3 +1,6 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Fastify, { type FastifyInstance } from 'fastify';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -179,8 +182,36 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     );
   });
 
+  const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
+  const serveStaticAsset = async (
+    filename: string,
+    contentType: string,
+    reply: { type: (t: string) => { header: (k: string, v: string) => { send: (b: string) => unknown } } }
+  ) => {
+    const content = await fs.readFile(path.join(publicDir, filename), 'utf8');
+    return reply.type(contentType).header('Cache-Control', 'no-cache').send(content);
+  };
+
+  app.get('/', { schema: { hide: true } }, async (_req, reply) => {
+    return serveStaticAsset('index.html', 'text/html; charset=utf-8', reply);
+  });
+
+  app.get('/assets/styles.css', { schema: { hide: true } }, async (_req, reply) => {
+    return serveStaticAsset('styles.css', 'text/css; charset=utf-8', reply);
+  });
+
+  app.get('/assets/app.js', { schema: { hide: true } }, async (_req, reply) => {
+    return serveStaticAsset('app.js', 'application/javascript; charset=utf-8', reply);
+  });
+
+  app.get('/favicon.ico', { schema: { hide: true } }, async (_req, reply) => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><circle cx="18" cy="20" r="12" fill="#e53935"/><path d="M18 7c1.5 2.5 5 2 6.5 1-1.5 2.5-3.5 3.5-6.5 3.5S13 10.5 11.5 8c1.5 1 5 1.5 6.5-1Z" fill="#16a34a"/><path d="M18 5v4" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    return reply.type('image/svg+xml').send(svg);
+  });
+
   app.get(
-    '/',
+    '/api/info',
     {
       schema: {
         tags: ['System'],

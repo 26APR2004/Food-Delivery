@@ -17,6 +17,7 @@ RUN npm install --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
 COPY migrations ./migrations
+COPY public ./public
 
 USER node
 EXPOSE 3000

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tomato Live — Dispatch &amp; Live Tracking Console</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <circle cx="18" cy="20" r="12" fill="url(#tomatoGrad)" />
+              <path d="M18 7c1.5 2.5 5 2 6.5 1-1.5 2.5-3.5 3.5-6.5 3.5S13 10.5 11.5 8c1.5 1 5 1.5 6.5-1Z" fill="#16a34a" />
+              <path d="M18 5v4" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" />
+              <ellipse cx="14" cy="16" rx="2.2" ry="4" transform="rotate(-25 14 16)" fill="rgba(255,255,255,0.32)" />
+              <defs>
+                <linearGradient id="tomatoGrad" x1="8" y1="9" x2="28" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ff6b4a" />
+                  <stop offset="1" stop-color="#d92626" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Tomato Live</div>
+            <div class="brand-sub">Dispatch Console</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" data-view="dispatch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            <span>Order Studio</span>
+          </button>
+          <button class="nav-item" data-view="tracking">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.3-7-11a7 7 0 1 1 14 0c0 5.7-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>Live Tracking</span>
+            <span class="nav-pill" id="sse-nav-pill" hidden>LIVE</span>
+          </button>
+          <button class="nav-item" data-view="support">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>AI Support</span>
+          </button>
+          <button class="nav-item" data-view="api">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>API Explorer</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="system-badge" id="system-health-badge">
+            <span class="status-dot pulse" id="health-dot"></span>
+            <div>
+              <div class="system-badge-title" id="health-label">Checking API...</div>
+              <div class="system-badge-sub" id="health-sub">Postgres • Redis • Worker</div>
+            </div>
+          </div>
+          <a href="/docs" target="_blank" rel="noopener" class="sidebar-link">
+            Open Swagger Docs
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <div class="main">
+        <header class="topbar">
+          <div>
+            <h1 class="page-title" id="page-title">Live Operations Overview</h1>
+            <p class="page-subtitle" id="page-subtitle">Real-time dispatch queue, rider radar, and order lifecycle control</p>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn btn-secondary" id="btn-refresh-health">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Check Health
+            </button>
+            <button class="btn btn-primary" id="btn-bootstrap-demo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Setup Demo Fleet
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- VIEW: OVERVIEW -->
+          <section class="view active" id="view-overview">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">API Status</div>
+                <div class="kpi-value" id="kpi-api-status">—</div>
+                <div class="kpi-meta" id="kpi-api-meta">Awaiting health check</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Demo Fleet</div>
+                <div class="kpi-value" id="kpi-fleet">0</div>
+                <div class="kpi-meta" id="kpi-fleet-meta">Click “Setup Demo Fleet” to seed actors</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Active Order Status</div>
+                <div class="kpi-value" id="kpi-order-status">NONE</div>
+                <div class="kpi-meta" id="kpi-order-meta">No active order in session</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Live ETA</div>
+                <div class="kpi-value" id="kpi-eta">—</div>
+                <div class="kpi-meta" id="kpi-eta-meta">Connect SSE to stream ETA</div>
+              </div>
+            </div>
+
+            <div class="split-grid">
+              <!-- Live Radar Map -->
+              <div class="card map-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">City Dispatch Radar</h2>
+                    <p class="card-desc">Bengaluru center (12.9716, 77.5946) • Redis GEO live positions</p>
+                  </div>
+                  <div class="legend">
+                    <span class="legend-item"><i class="dot dot-restaurant"></i>Restaurant</span>
+                    <span class="legend-item"><i class="dot dot-rider"></i>Rider</span>
+                    <span class="legend-item"><i class="dot dot-customer"></i>Dropoff</span>
+                  </div>
+                </div>
+                <div class="radar-wrap">
+                  <canvas id="radar-canvas" width="760" height="360"></canvas>
+                </div>
+              </div>
+
+              <!-- Architecture Highlights -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Quick Launch Flow</h2>
+                    <p class="card-desc">Test the full concurrent backend end-to-end</p>
+                  </div>
+                </div>
+                <ol class="quick-steps">
+                  <li class="quick-step" id="qs-1">
+                    <span class="step-num">1</span>
+                    <div>
+                      <strong>Setup Demo Fleet</strong>
+                      <p>Provisions 4 online riders, 1 restaurant, 1 customer &amp; admin JWT via <code>/api/eval/actors</code>.</p>
+                    </div>
+                  </li>
+                  <li class="quick-step" id="qs-2">
+                    <span class="step-num">2</span>
+                    <div>
+                      <strong>Place &amp; Pay Order</strong>
+                      <p>Idempotent <code>POST /api/orders</code> + signed HMAC payment webhook.</p>
+                    </div>
+                  </li>
+                  <li class="quick-step" id="qs-3">
+                    <span class="step-num">3</span>
+                    <div>
+                      <strong>Accept &amp; Mark Ready</strong>
+                      <p>Enqueues a BullMQ dispatch job (never runs inside the HTTP request).</p>
+                    </div>
+                  </li>
+                  <li class="quick-step" id="qs-4">
+                    <span class="step-num">4</span>
+                    <div>
+                      <strong>Rider Accepts &amp; Moves</strong>
+                      <p>Atomic slot accept + Redis GEO pings stream live ETA over SSE.</p>
+                    </div>
+                  </li>
+                </ol>
+                <div class="card-actions">
+                  <button class="btn btn-primary btn-block" id="btn-go-studio">Open Order Studio</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Concurrency &amp; Scale Guarantees</h2>
+                  <p class="card-desc">Built for 50,000 orders/day with zero double assignments</p>
+                </div>
+              </div>
+              <div class="feature-grid">
+                <div class="feature-tile">
+                  <div class="feature-icon icon-red">🔒</div>
+                  <h3>Zero Double Assignment</h3>
+                  <p>Strict lock ordering (<code>orders → riders → offers</code>) plus Postgres partial unique index <code>uq_offers_one_live_per_order</code>.</p>
+                </div>
+                <div class="feature-tile">
+                  <div class="feature-icon icon-amber">⚡</div>
+                  <h3>Redis GEO Hot Path</h3>
+                  <p>Riders ping every 5s into Redis GEO &amp; sorted sets. Postgres updates only on rare online/offline transitions.</p>
+                </div>
+                <div class="feature-tile">
+                  <div class="feature-icon icon-emerald">📡</div>
+                  <h3>Multi-Instance SSE</h3>
+                  <p>Redis Pub/Sub fans out <code>rider_location</code>, <code>eta_update</code>, and <code>status_change</code> across API replicas with 15s heartbeats.</p>
+                </div>
+                <div class="feature-tile">
+                  <div class="feature-icon icon-indigo">🛡️</div>
+                  <h3>Signed Webhooks</h3>
+                  <p>Raw-body HMAC-SHA256 verified with <code>crypto.timingSafeEqual</code>, 5-min replay protection, and idempotent event ledger.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: ORDER STUDIO -->
+          <section class="view" id="view-dispatch">
+            <div class="studio-grid">
+              <!-- Left column: Order creation & Restaurant actions -->
+              <div class="stack">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">1. Create Order</h2>
+                      <p class="card-desc">Idempotent <code>POST /api/orders</code> as Customer</p>
+                    </div>
+                    <span class="badge badge-neutral" id="actor-status-badge">No Fleet</span>
+                  </div>
+
+                  <form id="create-order-form" class="form">
+                    <div class="form-row">
+                      <label class="field">
+                        <span>Item Name</span>
+                        <input type="text" id="input-item-name" value="Margherita Wood-Fired Pizza" required />
+                      </label>
+                      <label class="field field-sm">
+                        <span>Qty</span>
+                        <input type="number" id="input-item-qty" value="2" min="1" max="20" required />
+                      </label>
+                      <label class="field field-sm">
+                        <span>Price ($)</span>
+                        <input type="number" id="input-item-price" value="14.50" step="0.01" min="0" required />
+                      </label>
+                    </div>
+
+                    <div class="form-row">
+                      <label class="field">
+                        <span>Idempotency-Key</span>
+                        <input type="text" id="input-idemp-key" placeholder="auto-generated" />
+                      </label>
+                      <label class="field">
+                        <span>Notes (optional)</span>
+                        <input type="text" id="input-order-notes" value="Leave at front gate" />
+                      </label>
+                    </div>
+
+                    <div class="btn-row">
+                      <button type="submit" class="btn btn-primary">Place Order</button>
+                      <button type="button" class="btn btn-secondary" id="btn-test-idempotency">Replay Same Key</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">2. Active Order Controls</h2>
+                      <p class="card-desc" id="active-order-id-label">Create an order to enable controls</p>
+                    </div>
+                    <span class="badge badge-neutral" id="order-status-pill">—</span>
+                  </div>
+
+                  <div class="order-meta-grid">
+                    <div><span class="meta-k">Payment</span><strong id="meta-payment">—</strong></div>
+                    <div><span class="meta-k">Total</span><strong id="meta-total">—</strong></div>
+                    <div><span class="meta-k">Assigned Rider</span><strong id="meta-rider">Unassigned</strong></div>
+                  </div>
+
+                  <div class="action-groups">
+                    <div class="action-group">
+                      <span class="group-label">Payment</span>
+                      <button class="btn btn-success" id="btn-pay-order" disabled>Simulate Signed Payment</button>
+                    </div>
+                    <div class="action-group">
+                      <span class="group-label">Restaurant Actions</span>
+                      <div class="btn-row">
+                        <button class="btn btn-secondary" id="btn-accept-order" disabled>ACCEPTED</button>
+                        <button class="btn btn-primary" id="btn-ready-order" disabled>READY (Dispatch!)</button>
+                      </div>
+                    </div>
+                    <div class="action-group">
+                      <span class="group-label">Rider Delivery Actions</span>
+                      <div class="btn-row">
+                        <button class="btn btn-secondary" id="btn-pickup-order" disabled>PICKED_UP</button>
+                        <button class="btn btn-success" id="btn-deliver-order" disabled>DELIVERED</button>
+                        <button class="btn btn-danger-outline" id="btn-cancel-order" disabled>Cancel</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right column: Rider Offers & Movement -->
+              <div class="stack">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">3. Dispatch Offers</h2>
+                      <p class="card-desc">Polls <code>GET /api/riders/:id/offers</code> across the demo fleet</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btn-poll-offers">Refresh Offers</button>
+                  </div>
+                  <div id="offers-list" class="offers-list">
+                    <div class="empty-state">
+                      <p>No pending offers yet. Mark an order <strong>READY</strong> to trigger the BullMQ dispatch worker.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">4. Simulate Rider Movement</h2>
+                      <p class="card-desc">Sends live GPS pings via <code>POST /api/riders/:id/location</code></p>
+                    </div>
+                    <span class="badge badge-neutral" id="sim-move-badge">Idle</span>
+                  </div>
+                  <p class="muted-sm">
+                    Moves the assigned rider smoothly toward the restaurant (before pickup) and then toward the customer dropoff (after pickup), updating Redis GEO and broadcasting live SSE ETA updates.
+                  </p>
+                  <div class="btn-row">
+                    <button class="btn btn-primary" id="btn-step-rider" disabled>Send 1 GPS Ping</button>
+                    <button class="btn btn-secondary" id="btn-auto-move" disabled>Start Auto-Move</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: LIVE TRACKING -->
+          <section class="view" id="view-tracking">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Live Order SSE Stream</h2>
+                  <p class="card-desc">Real <code>EventSource</code> connected to <code>/api/orders/:id/track</code> via Redis Pub/Sub</p>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary btn-sm" id="btn-connect-sse">Connect Stream</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-disconnect-sse" disabled>Disconnect</button>
+                </div>
+              </div>
+
+              <!-- Progress Stepper -->
+              <div class="stepper" id="tracking-stepper">
+                <div class="stepper-step" data-step="PLACED"><div class="stepper-dot"></div><span>PLACED</span></div>
+                <div class="stepper-line"></div>
+                <div class="stepper-step" data-step="ACCEPTED"><div class="stepper-dot"></div><span>ACCEPTED</span></div>
+                <div class="stepper-line"></div>
+                <div class="stepper-step" data-step="READY"><div class="stepper-dot"></div><span>READY</span></div>
+                <div class="stepper-line"></div>
+                <div class="stepper-step" data-step="PICKED_UP"><div class="stepper-dot"></div><span>PICKED_UP</span></div>
+                <div class="stepper-line"></div>
+                <div class="stepper-step" data-step="DELIVERED"><div class="stepper-dot"></div><span>DELIVERED</span></div>
+              </div>
+
+              <div class="tracking-stats">
+                <div class="mini-stat">
+                  <span>Connection</span>
+                  <strong id="track-conn-state">Disconnected</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>ETA</span>
+                  <strong id="track-eta">—</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Target Stop</span>
+                  <strong id="track-target">—</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Distance</span>
+                  <strong id="track-distance">—</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Rider Coordinates</span>
+                  <strong id="track-coords">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">SSE Event Log</h2>
+                  <p class="card-desc">Live feed of <code>snapshot</code>, <code>status_change</code>, <code>rider_location</code>, and <code>eta_update</code></p>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-clear-log">Clear Log</button>
+              </div>
+              <div class="event-log" id="sse-log">
+                <div class="empty-state">No SSE events yet. Create an order and click <strong>Connect Stream</strong>.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: AI SUPPORT & DELAYS -->
+          <section class="view" id="view-support">
+            <div class="split-grid">
+              <div class="card chat-card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">AI Order Support</h2>
+                    <p class="card-desc">Calls <code>POST /api/support/ask</code> (Anthropic tool calling or deterministic fallback)</p>
+                  </div>
+                  <span class="badge badge-neutral" id="support-mode-badge">Ready</span>
+                </div>
+
+                <div class="chip-row">
+                  <button class="chip" data-q="Where is my order right now?">Where is my order?</button>
+                  <button class="chip" data-q="What is my current ETA and rider location?">Current ETA?</button>
+                  <button class="chip" data-q="Why is my order delayed?">Why delayed?</button>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                  <div class="chat-bubble assistant">
+                    Ask a question about your active order. Every answer is strictly grounded in tool results from Postgres and Redis.
+                  </div>
+                </div>
+
+                <form id="support-form" class="chat-input-row">
+                  <input type="text" id="input-support-q" placeholder="Ask about your order status, ETA, or delays..." required />
+                  <button type="submit" class="btn btn-primary">Send</button>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Admin Delay Classifier</h2>
+                    <p class="card-desc"><code>GET /api/admin/delays</code> rule-based event analysis</p>
+                  </div>
+                  <button class="btn btn-secondary btn-sm" id="btn-load-delays">Refresh Report</button>
+                </div>
+                <div id="delays-summary" class="delays-summary">
+                  <div class="empty-state">Click <strong>Refresh Report</strong> (uses Demo Admin token when enabled).</div>
+                </div>
+                <div id="delays-list" class="delays-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: API EXPLORER -->
+          <section class="view" id="view-api">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">API Endpoint Directory</h2>
+                  <p class="card-desc">Consistent JSON error format across all endpoints</p>
+                </div>
+                <div class="btn-row">
+                  <a href="/docs" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open Swagger UI</a>
+                  <a href="/docs/json" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">OpenAPI JSON</a>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="api-table">
+                  <thead>
+                    <tr>
+                      <th>Method</th>
+                      <th>Endpoint</th>
+                      <th>Auth</th>
+                      <th>Purpose</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/orders</code></td><td>Customer / Admin</td><td>Create order (requires <code>Idempotency-Key</code>)</td></tr>
+                    <tr><td><span class="m-badge m-get">GET</span></td><td><code>/api/orders/:id</code></td><td>Owner / Admin</td><td>Fetch order JSON (<code>id</code>, <code>status</code>, <code>total</code>)</td></tr>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/orders/:id/status</code></td><td>Role-scoped</td><td>State transition with payment gate &amp; audit event</td></tr>
+                    <tr><td><span class="m-badge m-get">GET</span></td><td><code>/api/orders/:id/track</code></td><td>Customer / Admin</td><td>SSE stream (snapshot, status, location, ETA, heartbeat)</td></tr>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/riders/:id/location</code></td><td>Rider / Admin</td><td>Redis GEO ping + active order pub/sub fanout</td></tr>
+                    <tr><td><span class="m-badge m-get">GET</span></td><td><code>/api/riders/:id/offers</code></td><td>Rider / Admin</td><td>List pending unexpired offers</td></tr>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/riders/:id/offers/:offerId/accept</code></td><td>Rider / Admin</td><td>Atomic offer accept (late → <code>409 OFFER_EXPIRED</code>)</td></tr>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/riders/:id/offers/:offerId/decline</code></td><td>Rider / Admin</td><td>Decline &amp; immediately re-dispatch</td></tr>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/payments/webhook</code></td><td>HMAC Signature</td><td>Raw-body HMAC-SHA256 + 5m replay window + idempotency</td></tr>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/support/ask</code></td><td>Customer / Admin</td><td>AI support with tool-layer ownership enforcement</td></tr>
+                    <tr><td><span class="m-badge m-get">GET</span></td><td><code>/api/admin/delays</code></td><td>Admin</td><td>Rule-based delay classifications</td></tr>
+                    <tr><td><span class="m-badge m-post">POST</span></td><td><code>/api/eval/actors</code></td><td><code>EVAL_ENABLED</code></td><td>Bulk provision riders, restaurants, and customers</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

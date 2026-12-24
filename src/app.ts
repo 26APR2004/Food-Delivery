@@ -180,6 +180,39 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
 
   app.get(
+    '/',
+    {
+      schema: {
+        tags: ['System'],
+        summary: 'API index with links to docs and health check',
+      },
+    },
+    async (_req, reply) => {
+      reply.send({
+        service: 'Tomato Live API',
+        status: 'ok',
+        docs: '/docs',
+        openapi: '/docs/json',
+        health: '/health',
+        endpoints: [
+          'POST /api/orders',
+          'GET /api/orders/:id',
+          'POST /api/orders/:id/status',
+          'GET /api/orders/:id/track',
+          'POST /api/riders/:id/location',
+          'GET /api/riders/:id/offers',
+          'POST /api/riders/:id/offers/:offerId/accept',
+          'POST /api/riders/:id/offers/:offerId/decline',
+          'POST /api/payments/webhook',
+          'POST /api/support/ask',
+          'GET /api/admin/delays',
+          'POST /api/eval/actors',
+        ],
+      });
+    }
+  );
+
+  app.get(
     '/health',
     {
       schema: {

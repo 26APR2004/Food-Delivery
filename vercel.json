@@ -1,4 +1,7 @@
 {
+  "framework": null,
+  "installCommand": "echo 'Skipping npm install (static frontend only)'",
+  "buildCommand": "echo 'Skipping build (static frontend only)'",
   "outputDirectory": "public",
   "rewrites": [
     {

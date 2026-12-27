@@ -1,0 +1,49 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://tomato-live-x05n.onrender.com/api/:path*"
+    },
+    {
+      "source": "/docs",
+      "destination": "https://tomato-live-x05n.onrender.com/docs"
+    },
+    {
+      "source": "/docs/:path*",
+      "destination": "https://tomato-live-x05n.onrender.com/docs/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://tomato-live-x05n.onrender.com/health"
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "https://tomato-live-x05n.onrender.com/favicon.ico"
+    },
+    {
+      "source": "/assets/styles.css",
+      "destination": "/styles.css"
+    },
+    {
+      "source": "/assets/app.js",
+      "destination": "/app.js"
+    },
+    {
+      "source": "/customer",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/restaurant",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/hotel",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/driver",
+      "destination": "/index.html"
+    }
+  ]
+}
